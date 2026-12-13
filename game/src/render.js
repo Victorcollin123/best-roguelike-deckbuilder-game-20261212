@@ -1,7 +1,7 @@
 // Dense-frame renderer. Every screen carries its counts: HUD, relics,
 // potions, piles, intents, the room map and a footer ticker — the frame
 // itself explains the game (deck, hand, energy, intents, map, run end).
-import { ACTS, CARDS, COUNTS, MODES, ROOM_TYPES, W, H } from './config.js';
+import { ACTS, CARDS, COUNTS, FOES, MODES, RELICS, ROOM_TYPES, W, H } from './config.js';
 import { cardDef, cardText, reachable } from './world.js';
 
 const RARITY_COL={Starter:'#b8b0a0',Common:'#d8d8d8',Uncommon:'#4fd8e8',Rare:'#ffd24f'};
@@ -36,7 +36,7 @@ function backdrop(ctx,act,t){
 }
 function ticker(ctx){
   ctx.fillStyle='#0a0705ee'; ctx.fillRect(0,H-26,W,26);
-  txt(ctx,`48 CARDS  ·  21 FOES (3 BOSSES)  ·  24 RELICS  ·  8 POTIONS  ·  12 EVENTS  ·  3 ACTS × 15 FLOORS  ·  4 MODES  ·  UPGRADES · ELITES · SHOPS · RESTS · TREASURE`,W/2,H-8,12.5,'#ffd98a','center',true);
+  txt(ctx,`${COUNTS.cards} CARDS  ·  ${COUNTS.foes} FOES (3 BOSSES)  ·  ${COUNTS.relics} RELICS  ·  ${COUNTS.potions} POTIONS  ·  ${COUNTS.events} EVENTS  ·  3 ACTS × 15 FLOORS  ·  4 MODES  ·  UPGRADES · ELITES · SHOPS · RESTS · TREASURE`,W/2,H-8,12.5,'#ffd98a','center',true);
 }
 function hit(app,x,y,w,h,action,data={}){ app.hits.push({x,y,w,h,action,...data}); }
 function button(ctx,app,x,y,w,h,label,action,data={},col='#7a2e1d',size=16){
@@ -170,14 +170,19 @@ export function draw(ctx,app){
 }
 function drawTitle(ctx,app,t){
   txt(ctx,'THE ASHEN LEDGER',640,104,64,'#ffd98a','center',true);
-  txt(ctx,'A roguelike deckbuilder in three acts — draft 48 cards, read every intent, climb 45 rooms to the Ledger Keeper.',640,136,16,'#f2e9d8','center');
+  txt(ctx,`A roguelike deckbuilder in three acts — draft ${COUNTS.cards} cards, read every intent, climb 45 rooms to the Ledger Keeper.`,640,136,16,'#f2e9d8','center');
   hero(ctx,150,330,1.35,t,8);
   txt(ctx,'THE LEDGER-CHILD',150,478,14,'#ffd98a','center',true);
   txt(ctx,'♥ 85 HP · ⚡ 3 Energy · ☰ 12-card deck',150,500,12,'#e8dfca','center');
   // showcase cards
-  const show=['inferno','rally','corpse','vault'];
-  show.forEach((id,i)=>drawCard(ctx,app,{id,upgraded:i===0},268+i*150,168,138,196,null,true));
-  txt(ctx,'48 cards to draft — attacks, skills & powers, every one upgradeable',640,392,13,'#c9b896','center');
+  const show=['cataclysm','inferno','rally','corpse','vault'];
+  show.forEach((id,i)=>drawCard(ctx,app,{id,upgraded:i===1},238+i*148,168,138,196,null,true));
+  txt(ctx,`${COUNTS.cards} cards to draft — attacks, skills & powers, every one upgradeable`,548,392,13,'#c9b896','center');
+  // boss + relic gallery fills the right edge: the whole bestiary is on the title
+  box(ctx,1006,168,240,196,'#0d0906c9','#ffd98a66',14);
+  txt(ctx,'THREE BOSSES AWAIT',1126,194,13,'#ffd98a','center',true);
+  FOES.filter(f=>f.boss).forEach((f,i)=>{ txt(ctx,f.glyph,1036,232+i*38,26,f.col,'center'); txt(ctx,f.name.replace('THE ',''),1058,226+i*38,12.5,'#fff4dc','left',true); txt(ctx,`♥ ${f.hp} · Act ${['I','II','III'][i]}`,1058,244+i*38,11,'#c9b896'); });
+  txt(ctx,`${COUNTS.relics} RELICS TO COLLECT`,1126,352,11,'#e6ccff','center',true);
   MODES.forEach((m,i)=>{ const x=268+i*188,y=412,w=176,h=118;
     const hov=app.mouse.x>=x&&app.mouse.x<=x+w&&app.mouse.y>=y&&app.mouse.y<=y+h;
     box(ctx,x,y,w,h,hov?'#3d2013':'#170f1add',hov?'#ffd98a':'#ffd98a66',12);
@@ -186,8 +191,8 @@ function drawTitle(ctx,app,t){
     wrap(ctx,m.detail,x+w/2,y+88,w-20,10.5,'#c9b896',13,'center');
     hit(app,x,y,w,h,'mode',{mode:m.id}); });
   // foe + relic strip
-  txt(ctx,'21 FOES WITH VISIBLE INTENTS',150,548,12,'#ffd98a','center',true);
-  ['♠','☾','♞','♛','☠'].forEach((g,i)=>{ ctx.beginPath();ctx.arc(82+i*36,582,16,0,7);ctx.fillStyle='#241a2e';ctx.fill();ctx.strokeStyle='#c99aff';ctx.stroke(); txt(ctx,g,82+i*36,589,17,'#e6ccff','center'); });
+  txt(ctx,`${COUNTS.foes} FOES WITH VISIBLE INTENTS`,150,540,12,'#ffd98a','center',true);
+  FOES.slice(0,12).forEach((f,i)=>{ const gx=62+(i%6)*36, gy=566+Math.floor(i/6)*36; ctx.beginPath();ctx.arc(gx,gy,15,0,7);ctx.fillStyle='#241a2e';ctx.fill();ctx.strokeStyle=f.col;ctx.stroke(); txt(ctx,f.glyph,gx,gy+6,15,f.col,'center'); });
   box(ctx,268,548,752,86,'#0d0906c9','#ffffff2e',12);
   txt(ctx,'HOW A RUN ENDS',292,574,13,'#ffd98a','left',true);
   wrap(ctx,'Pick a room on the branching map → fight with a hand of cards and 3 energy → draft 1 of 3 cards, take relics, rest, shop, gamble at events → kill the act boss on floor 15. Die and the ledger closes; kill the Ledger Keeper and it is yours. Click cards (or keys 1–9), click a foe to target, Space ends the turn, D views your deck, M the map.',292,596,706,12.5,'#e8dfca',16);
@@ -203,7 +208,7 @@ function drawCombat(ctx,app,t){
   txt(ctx,'LEDGER-CHILD',112,352,14,'#ffd98a','center',true);
   bar(ctx,30,362,164,16,run.hp/run.maxHp,'#e84a4a'); txt(ctx,`♥ ${run.hp}/${run.maxHp}`,112,375,12,'#fff','center',true);
   const chips=[c.block?`⛨ Block ${c.block}`:null,c.str?`⚔ Str ${c.str}`:null,c.dex?`♞ Dex ${c.dex}`:null,c.plated?`▦ Plated ${c.plated}`:null,c.thorns?`♣ Thorns ${c.thorns}`:null,c.intangible?`☾ Intangible ${c.intangible}`:null].filter(Boolean);
-  txt(ctx,chips.join('  ')||'no statuses',112,394,11,'#bfe3ff','center');
+  txt(ctx,chips.slice(0,3).join('  ')||'no statuses',112,390,10.5,'#bfe3ff','center'); if(chips.length>3) txt(ctx,chips.slice(3).join('  '),112,404,10.5,'#bfe3ff','center');
   // energy orbs
   txt(ctx,'ENERGY',112,424,11,'#ffd98a','center',true);
   for(let i=0;i<Math.max(c.maxEnergy,c.energy);i++){ ctx.beginPath();ctx.arc(72+i*40,452,17,0,7);
@@ -220,7 +225,7 @@ function drawCombat(ctx,app,t){
   const alive=c.foes;
   txt(ctx,c.nodeType==='boss'?'☠ BOSS ROOM — THE RUN ENDS HERE, ONE WAY OR ANOTHER':c.nodeType==='elite'?'♛ ELITE — RELIC ON VICTORY':'⚔ BATTLE',560,108,14,'#ffd98a','center',true);
   alive.forEach((f,i)=>{
-    const n=alive.length, cx=560+(i-(n-1)/2)*(n>2?235:280), cy=318;
+    const n=alive.length, cx=(n>2?545:560)+(i-(n-1)/2)*(n>2?228:280), cy=318;
     if(f.dead){ txt(ctx,'✝ struck out',cx,cy,16,'#8a7f6a','center'); return; }
     // intent bubble — the heart of the genre, always visible
     const it=f.intent; const icol=it.kind==='atk'||it.kind==='multi'?'#ff5a4a':it.kind==='block'?'#5ab8ff':it.kind==='buff'?'#ffd24f':it.kind==='heal'?'#7dd87d':'#c99aff';
@@ -231,7 +236,7 @@ function drawCombat(ctx,app,t){
     foeArt(ctx,f,cx,cy,f.def.boss?1.25:1.02,t);
     txt(ctx,f.def.name,cx,cy+118,f.def.boss?17:15,'#fff4dc','center',true);
     bar(ctx,cx-88,cy+126,176,17,f.hp/f.maxHp,'#e84a4a'); txt(ctx,`♥ ${Math.max(0,f.hp)}/${f.maxHp}`,cx,cy+139,12,'#fff','center',true);
-    const st=[f.block?`⛨${f.block}`:null,f.str?`⚔+${f.str}`:null,f.poison?`☠ Poison ${f.poison}`:null,f.burn?`♨ Burn ${f.burn}`:null,f.vuln?`▼ Vuln ${f.vuln}`:null,f.weak?`▼ Weak ${f.weak}`:null].filter(Boolean);
+    const st=[f.block?`⛨${f.block}`:null,f.str?`⚔+${f.str}`:null,f.poison?`☠${f.poison}`:null,f.burn?`♨${f.burn}`:null,f.vuln?`▼Vuln${f.vuln}`:null,f.weak?`▼Weak${f.weak}`:null].filter(Boolean);
     txt(ctx,st.join('   ')||'—',cx,cy+162,11.5,'#bdf3ff','center');
     const sel=app.target===i;
     if(sel){ ctx.strokeStyle='#ffd24f';ctx.lineWidth=3;ctx.setLineDash([7,5]);rr(ctx,cx-104,196,208,292,16);ctx.stroke();ctx.setLineDash([]); txt(ctx,'▼ TARGET',cx,210,12,'#ffd24f','center',true); }
@@ -244,11 +249,16 @@ function drawCombat(ctx,app,t){
     drawCard(ctx,app,card,x,y,cw,ch,i,cardDef(card).cost<=c.energy||c.firstFree,app.selected===i);
     hit(app,x,y-18,cw,ch+18,'card',{idx:i}); });
   if(!hand.length) txt(ctx,'Hand empty — end the turn to draw.',560,640,16,'#c9b896','center');
+  // incoming-damage forecast: intents summed against your block
+  const incoming=alive.filter(f=>!f.dead&&(f.intent.kind==='atk'||f.intent.kind==='multi')).reduce((a,f)=>a+f.intent.n*(f.intent.k||1),0);
+  box(ctx,884,356,164,66,'#0d0906d9','#ff5a4a88',12);
+  txt(ctx,'INCOMING',966,378,10,'#c9b896','center',true);
+  txt(ctx,`⚔ ${incoming}  vs  ⛨ ${c.block}`,966,400,16,incoming>c.block?'#ff8a7a':'#7dd87d','center',true);
+  txt(ctx,incoming>c.block?`net -${incoming-c.block} HP if unanswered`:'fully blocked',966,416,10.5,'#c9b896','center');
   button(ctx,app,896,452,150,52,'END TURN ⏎','endTurn',{},'#7a2e1d',17);
   txt(ctx,'Space',971,522,11,'#9a8f7a','center');
   // right mini-map: rooms that end the run, visible mid-fight
   miniMap(ctx,app,1062,92,204,454);
-  txt(ctx,`Deck ${run.deck.length} · Hand ${hand.length} · Energy ${c.energy}/${c.maxEnergy}`,971,432,12,'#ffd98a','center',true);
 }
 function drawMap(ctx,app,t){
   const run=app.run;
@@ -258,7 +268,7 @@ function drawMap(ctx,app,t){
   txt(ctx,'LEDGER-CHILD',120,468,13,'#ffd98a','center',true);
   bar(ctx,36,480,168,16,run.hp/run.maxHp,'#e84a4a'); txt(ctx,`♥ ${run.hp}/${run.maxHp}`,120,493,12,'#fff','center',true);
   txt(ctx,`▦ Deck ${run.deck.length} cards`,120,522,13,'#bfe3ff','center');
-  txt(ctx,`✦ Relics ${run.relics.length}/24`,120,544,13,'#e6ccff','center');
+  txt(ctx,`✦ Relics ${run.relics.length}/${COUNTS.relics}`,120,544,13,'#e6ccff','center');
   txt(ctx,`◉ ${run.gold} gold · ★ ${run.score}`,120,566,13,'#ffd24f','center');
   logPanel(ctx,app,14,596,212,150);
   // big map centre-left
@@ -281,9 +291,13 @@ function drawMap(ctx,app,t){
   miniMap(ctx,app,1062,92,204,454);
   box(ctx,884,150,164,396,'#0d0906c9','#ffffff2e',12);
   txt(ctx,'ROOM KEY',966,178,13,'#ffd98a','center',true);
-  Object.values(ROOM_TYPES).slice(0,7).forEach((rt,i)=>{ txt(ctx,rt.glyph,912,212+i*34,17,rt.col,'center'); txt(ctx,rt.name,934,212+i*34,13,'#e8dfca'); });
-  txt(ctx,'D deck · M map',966,470,11,'#9a8f7a','center');
-  txt(ctx,'P pause/help',966,490,11,'#9a8f7a','center');
+  Object.values(ROOM_TYPES).slice(0,7).forEach((rt,i)=>{ txt(ctx,rt.glyph,912,212+i*30,17,rt.col,'center'); txt(ctx,rt.name,934,212+i*30,13,'#e8dfca');
+    const cnt=run.map.flat().filter(n=>n.type===Object.keys(ROOM_TYPES)[i]).length; txt(ctx,'×'+cnt,1032,212+i*30,12,'#ffd98a','right',true); });
+  const comp={Attack:0,Skill:0,Power:0}; run.deck.forEach(c=>comp[cardDef(c).type]++);
+  txt(ctx,`Deck: ${comp.Attack} Atk · ${comp.Skill} Skill · ${comp.Power} Power`,966,448,11.5,'#bfe3ff','center',true);
+  txt(ctx,`Upgraded ${run.deck.filter(c=>c.upgraded).length} · Relics ${run.relics.length}/${COUNTS.relics}`,966,470,11.5,'#e6ccff','center');
+  txt(ctx,'D deck · M map · P help',966,492,11,'#9a8f7a','center');
+  run.relics.slice(0,8).forEach((r,i)=>{ box(ctx,892+i*19,508,17,17,'#241a2e','#c99aff',4); txt(ctx,r.glyph,900+i*19,521,11,'#e6ccff','center'); });
   if(app.help){ box(ctx,340,250,600,300,'#0d0906f5','#ffd98a',16);
     txt(ctx,'HOW TO PLAY',640,292,22,'#ffd98a','center',true);
     wrap(ctx,'Combat: you have 3 Energy a turn and draw 5 cards. Attacks hit the ▼ target foe (click a foe to retarget). Block absorbs damage and expires each turn. Vulnerable foes take +50% damage; Weak foes deal -25%. Poison and Burn tick at end of turn. Powers last the whole fight.\n\nMap: click a glowing room. Elites and bosses grant relics. Rests heal or upgrade. Shops sell cards, relics, potions and card removal. Events are gambles with printed odds.\n\nKeys: 1–9 play card · Space end turn · Q/W/E potions · D deck · M map · P help · Esc close.',380,326,520,13.5,'#e8dfca',19);
@@ -366,14 +380,17 @@ function drawEnd(ctx,app,t){
   hero(ctx,300,360,1.3,t,run.won?20:0);
   const rows=[['Final score',run.score],['Mode',run.mode.toUpperCase()],['Act reached',`${run.act+1} of 3`],['Floors climbed',run.floor+1+(run.act*15)],
     ['Foes struck out',run.kills],['Damage dealt',run.damageDealt],['Cards played',run.cardsPlayed],['Deck size',run.deck.length+' cards'],
-    ['Relics held',run.relics.length+' / 24'],['Gold held','◉ '+run.gold],['Seed',run.seed]];
+    ['Relics held',run.relics.length+' / '+COUNTS.relics],['Gold held','◉ '+run.gold],['Seed',run.seed]];
   box(ctx,470,200,420,360,'#0d0906d9','#ffd98a66',16);
   rows.forEach((r,i)=>{ txt(ctx,r[0],500,238+i*30,14,'#c9b896'); txt(ctx,String(r[1]),860,238+i*30,15,'#fff4dc','right',true); });
   txt(ctx,'YOUR DECK, AS IT ENDED',1010,220,13,'#ffd98a','center',true);
   const counts={}; run.deck.forEach(c=>{const k=cardDef(c).name+(c.upgraded?'+':'');counts[k]=(counts[k]||0)+1;});
-  Object.entries(counts).slice(0,14).forEach(([k,v],i)=>txt(ctx,`${v}× ${k}`,1010,248+i*24,12.5,'#e8dfca','center'));
-  button(ctx,app,470,596,340,56,'▶  NEW RUN  (Enter)','newRun',{},'#7a2e1d',19);
-  button(ctx,app,840,596,200,56,'TITLE','title',{},'#3a2c4a',17);
+  Object.entries(counts).slice(0,12).forEach(([k,v],i)=>txt(ctx,`${v}× ${k}`,1010,248+i*24,12.5,'#e8dfca','center'));
+  const badges=[run.won?'♛ BOSS SLAYER':'☠ FELL IN THE SPIRE',`☠ ${run.kills} KILLS`,`☰ ${run.cardsPlayed} CARDS`,`⚔ ${run.damageDealt} DAMAGE`,`✦ ${run.relics.length} RELICS`,`▦ ${run.deck.length}-CARD DECK`];
+  badges.forEach((b,i)=>{ const bw=148,bx=196+i*(bw+8); box(ctx,bx,560,bw,28,'#241a2e','#c99aff88',14); txt(ctx,b,bx+bw/2,579,11.5,'#e6ccff','center',true); });
+  txt(ctx,run.relics.map(r=>r.glyph).join('  '),1010,542,16,'#e6ccff','center');
+  button(ctx,app,470,606,340,52,'▶  NEW RUN  (Enter)','newRun',{},'#7a2e1d',19);
+  button(ctx,app,840,606,200,52,'TITLE','title',{},'#3a2c4a',17);
 }
 function drawDeck(ctx,app){
   const run=app.run;

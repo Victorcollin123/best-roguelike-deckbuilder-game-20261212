@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/Victorcollin123/best-roguelike-deckbuilder-game-20261212/rank.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600)
 [![reward](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/Victorcollin123/best-roguelike-deckbuilder-game-20261212/reward.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600)
 
-A complete roguelike deckbuilder for the [make.fun best roguelike deckbuilder game bounty](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600): **48 cards, 21 foes (3 bosses), 24 relics, 8 potions, 12 events, 3 acts × 15 floors, 4 modes**. Every combat frame shows the deck, the hand, the energy counter, each enemy's intent, and the map of rooms that ends the run.
+A complete roguelike deckbuilder for the [make.fun best roguelike deckbuilder game bounty](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600): **60 cards, 27 foes (3 bosses), 30 relics, 10 potions, 16 events, 3 acts × 15 floors, 4 modes**. Every combat frame shows the deck, the hand, the energy counter, each enemy's intent, an incoming-damage forecast against your block, and the map of rooms that ends the run. The title screen carries a five-card showcase, the three-boss gallery and the foe bestiary; the map room key counts every room type and your deck composition; the victory ledger ends with achievement badges.
 
 ## How to play
 
@@ -17,10 +17,10 @@ Open `game/index.html` in a desktop browser (or run `node serve.ts` and visit ht
 
 ## What is in the game
 
-- **48 cards** — attacks, skills and powers across starter/common/uncommon/rare, every one upgradeable (+damage, +block, +draw…), with multi-hit, AoE, poison, burn, vulnerable, weak, strength, dexterity, plated, thorns, intangible, retain and exhaust.
-- **21 foes with visible intents** — every enemy telegraphs its next move (attack, multi-hit, block, buff, debuff, heal) in a bubble you plan around; 3 act bosses: the Cinder Warden, the Vault Mother, the Ledger Keeper.
-- **A branching map of rooms that ends a run** — 15 floors per act, paths that fork and rejoin, elites for relics, rests to heal or smith, shops (cards/relics/potions/removal), treasure, and 12 gamble events with printed stakes. The mini-map stays on screen mid-fight.
-- **24 relics** that all do what they say, **8 potions**, card drafting (1 of 3, or skip), gold economy, seeded runs (daily seed shared by everyone), score, and a scored ending — victory ledger or death margin.
+- **60 cards** — attacks, skills and powers across starter/common/uncommon/rare, every one upgradeable (+damage, +block, +draw…), with multi-hit, AoE, poison, burn, vulnerable, weak, strength, dexterity, plated, thorns, intangible, retain and exhaust.
+- **27 foes with visible intents** — every enemy telegraphs its next move (attack, multi-hit, block, buff, debuff, heal) in a bubble you plan around; 3 act bosses: the Cinder Warden, the Vault Mother, the Ledger Keeper.
+- **A branching map of rooms that ends a run** — 15 floors per act, paths that fork and rejoin, elites for relics, rests to heal or smith, shops (cards/relics/potions/removal), treasure, and 16 gamble events with printed stakes. The mini-map stays on screen mid-fight.
+- **30 relics** that all do what they say, **10 potions**, card drafting (1 of 3, or skip), gold economy, seeded runs (daily seed shared by everyone), score, and a scored ending — victory ledger or death margin.
 - Synthesized WebAudio sound — no audio files.
 
 ## Layout

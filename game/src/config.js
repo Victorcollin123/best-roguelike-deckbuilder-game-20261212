@@ -1,5 +1,5 @@
 // The Ashen Ledger — every countable thing in the game lives here:
-// 48 cards, 21 foes (18 + 3 bosses), 24 relics, 8 potions, 12 events,
+// 60 cards, 27 foes (24 + 3 bosses), 30 relics, 10 potions, 16 events,
 // 3 acts of 15 floors, 4 modes. The renderer and the footer ticker
 // read these tables, so the counts on screen are the counts in play.
 
@@ -73,6 +73,19 @@ export const CARDS = [
  {id:'nightmare', name:'Nightmare Page', cost:2, type:'Attack', rarity:'Rare', glyph:'☽', dmg:16, poison:5, weak:2, up:{dmg:6}, text:'Deal 16. 5 Poison, 2 Weak.'},
  {id:'phoenix', name:'Phoenix Ledger', cost:2, type:'Skill', rarity:'Rare', glyph:'♜', heal:12, block:10, exhaust:1, up:{heal:6,block:5}, text:'Heal 12. Gain 10 Block. Exhaust.'},
  {id:'omni', name:'Omniscience', cost:2, type:'Skill', rarity:'Rare', glyph:'◐', draw:4, energy:1, up:{draw:2}, text:'Draw 4. Gain 1 Energy.'},
+ // — v2 expansion: combos that reward statuses, block and drafting —
+ {id:'ashenarrow', name:'Ashen Arrow', cost:1, type:'Attack', rarity:'Common', glyph:'➹', dmg:5, burn:2, up:{dmg:3}, text:'Deal 5. Apply 2 Burn.'},
+ {id:'inkshield', name:'Ink Shield', cost:1, type:'Skill', rarity:'Common', glyph:'⛨', block:7, draw:1, up:{block:4}, text:'Gain 7 Block. Draw 1.'},
+ {id:'marginstab', name:'Margin Stab', cost:0, type:'Attack', rarity:'Common', glyph:'†', dmg:4, weak:1, up:{dmg:3}, text:'Deal 4. Apply 1 Weak.'},
+ {id:'emberdance', name:'Ember Dance', cost:1, type:'Attack', rarity:'Uncommon', glyph:'♨', dmg:3, hits:3, burn:1, up:{dmg:1}, text:'Deal 3 three times. 1 Burn.'},
+ {id:'vaultguard', name:'Vault Guard', cost:1, type:'Skill', rarity:'Uncommon', glyph:'▣', block:10, plated:1, up:{block:5}, text:'Gain 10 Block, 1 Plated.'},
+ {id:'siphon', name:'Soul Siphon', cost:1, type:'Attack', rarity:'Uncommon', glyph:'♱', dmg:7, poison:3, heal:2, up:{dmg:3,poison:2}, text:'Deal 7. 3 Poison. Heal 2.'},
+ {id:'warledger', name:'War Ledger', cost:1, type:'Power', rarity:'Uncommon', glyph:'⚔', str:1, dex:1, block:6, up:{str:1}, text:'Gain 6 Block, 1 Strength, 1 Dexterity.'},
+ {id:'goldrush', name:'Gold Rush', cost:1, type:'Attack', rarity:'Uncommon', glyph:'◉', dmg:9, gold:14, up:{dmg:4,gold:8}, text:'Deal 9. Gain 14 gold.'},
+ {id:'cataclysm', name:'CATACLYSM', cost:3, type:'Attack', rarity:'Rare', glyph:'☀', dmg:16, aoe:1, vuln:2, weak:2, exhaust:1, up:{dmg:6}, text:'Deal 16 to ALL. 2 Vulnerable, 2 Weak. Exhaust.'},
+ {id:'eternalpage', name:'Eternal Page', cost:2, type:'Power', rarity:'Rare', glyph:'∞', plated:4, thorns:2, draw:1, up:{plated:2}, text:'Gain 4 Plated, 2 Thorns. Draw 1.'},
+ {id:'reaperink', name:'Reaper Ink', cost:2, type:'Attack', rarity:'Rare', glyph:'☠', dmg:14, poison:6, bonusLow:10, up:{dmg:5,poison:3}, text:'Deal 14. 6 Poison. +10 if foe below half HP.'},
+ {id:'secondledger', name:'Second Ledger', cost:1, type:'Skill', rarity:'Rare', glyph:'☰', draw:3, energy:1, heal:4, exhaust:1, up:{draw:1,heal:3}, text:'Draw 3. Gain 1 Energy. Heal 4. Exhaust.'},
 ];
 export const CARD = Object.fromEntries(CARDS.map(c=>[c.id,c]));
 
@@ -96,6 +109,12 @@ export const FOES = [
  {id:'harpy', name:'Footnote Harpy', hp:34, glyph:'♬', col:'#ffd24f', moves:[['multi',4,2],['atk',11]]},
  {id:'brute', name:'Margin Brute', hp:60, glyph:'♜', col:'#ff8a8a', moves:[['atk',13],['buff',3],['atk',16]]},
  {id:'oracle', name:'Sealed Oracle', hp:48, glyph:'◉', col:'#8affd1', moves:[['buff',2],['atk',12],['heal',10]]},
+ {id:'emberfox', name:'Ember Fox', hp:24, glyph:'♠', col:'#ff9a5a', moves:[['multi',3,2],['atk',8],['debuff','weak']]},
+ {id:'tidewraith', name:'Tide Wraith', hp:36, glyph:'♆', col:'#6ae8ff', moves:[['atk',10],['block',12],['multi',5,2]]},
+ {id:'quillfiend', name:'Quill Fiend', hp:32, glyph:'✒', col:'#e8d28a', moves:[['atk',8],['debuff','vuln'],['multi',4,3]]},
+ {id:'ashserpent', name:'Ash Serpent', hp:44, glyph:'≋', col:'#b8e87a', moves:[['atk',12],['buff',2],['multi',6,2]]},
+ {id:'vaultsentinel', name:'Vault Sentinel', hp:62, glyph:'♜', col:'#8ab8ff', moves:[['block',18],['atk',16],['atk',20]]},
+ {id:'inkdragon', name:'Ink Dragon', hp:56, glyph:'♛', col:'#ff6ad8', moves:[['multi',6,3],['atk',18],['buff',2],['debuff','weak']]},
  // bosses
  {id:'cinderwarden', name:'THE CINDER WARDEN', hp:105, glyph:'♛', col:'#ff9a3c', boss:1, moves:[['atk',14],['multi',6,3],['buff',2],['atk',20]]},
  {id:'vaultmother', name:'THE VAULT MOTHER', hp:148, glyph:'♕', col:'#4fd8e8', boss:1, moves:[['debuff','weak'],['multi',7,3],['atk',22],['block',20],['buff',3]]},
@@ -128,6 +147,12 @@ export const RELICS = [
  {id:'hourglass', name:'Hourglass', glyph:'⧗', text:'Turn 1: +2 Energy', on:'combat'},
  {id:'keyring', name:'Iron Keyring', glyph:'⚷', text:'Treasure rooms also grant 50 gold', on:'treasure'},
  {id:'ledgerend', name:'Last Page', glyph:'☠', text:'Bosses take 10% more damage', on:'passive'},
+ {id:'cindervial', name:'Cinder Vial', glyph:'♨', text:'Start combat: 2 Burn to all foes', on:'combat'},
+ {id:'warbanner', name:'War Banner', glyph:'⚑', text:'Start combat with 2 Dexterity', on:'combat'},
+ {id:'goldtooth', name:'Gold Tooth', glyph:'◉', text:'Gain 60 gold immediately', on:'pickup'},
+ {id:'ironwill', name:'Iron Will', glyph:'⬢', text:'No single hit deals more than 15 to you', on:'passive'},
+ {id:'cardsharp', name:'Cardsharp’s Die', glyph:'⚄', text:'Every 4th card played: draw 1', on:'play'},
+ {id:'souljar', name:'Soul Jar', glyph:'⚗', text:'Heal 1 extra when a foe dies', on:'kill'},
 ];
 export const RELIC = Object.fromEntries(RELICS.map(r=>[r.id,r]));
 
@@ -140,6 +165,8 @@ export const POTIONS = [
  {id:'poisonp', name:'Poison Potion', glyph:'☠', text:'Apply 8 Poison to all', kind:'poisonall', n:8},
  {id:'drawp', name:'Draw Potion', glyph:'☰', text:'Draw 3 cards', kind:'draw', n:3},
  {id:'ghostp', name:'Ghost Potion', glyph:'☾', text:'Intangible 1 turn', kind:'intangible', n:1},
+ {id:'dexp', name:'Dexterity Potion', glyph:'♞', text:'Gain 3 Dexterity', kind:'dex', n:3},
+ {id:'weakp', name:'Weakening Mist', glyph:'☁', text:'Apply 2 Weak to all foes', kind:'weakall', n:2},
 ];
 
 export const EVENTS = [
@@ -155,6 +182,10 @@ export const EVENTS = [
  {name:'Old Library', text:'Shelves of ledgers, one glowing faintly.', a:'Study — upgrade 2 random cards', b:'Rest among stacks — heal 18'},
  {name:'Gambling Imp', text:'“Double or nothing, ledger-child?”', a:'Bet 50 gold — 50% win 130', b:'Walk away — heal 5'},
  {name:'The Last Page', text:'A single blank page. Write anything.', a:'Write power — gain a relic, lose 8 Max HP', b:'Write wealth — gain 120 gold'},
+ {name:'The Cartographer', text:'A cartographer sells maps of rooms that have not happened yet.', a:'Buy a map — pay 30 gold, upgrade a card', b:'Follow the signs — gain 45 gold'},
+ {name:'Bell Tower', text:'A bronze bell hangs above the stair, humming with stored thunder.', a:'Ring it — gain a relic, lose 6 HP', b:'Rest below — heal 12'},
+ {name:'Drowned Archive', text:'Shelves sink below black water. One shelf still glows.', a:'Dive — add a rare card and a potion', b:'Skim the surface — gain 55 gold'},
+ {name:'Thorn Garden', text:'Roses grow through the margins, each thorn a tiny quill.', a:'Pick thorns — add Thorn Binding, heal 6', b:'Gather herbs — heal 16'},
 ];
 
 export const ROOM_TYPES = {

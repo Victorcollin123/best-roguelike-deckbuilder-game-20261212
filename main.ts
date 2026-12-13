@@ -6,8 +6,8 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 //
 // The game itself is game/index.html plus the ES modules under
-// game/src/: config (48 cards, 21 foes, 24 relics, 8 potions,
-// 12 events, 3 acts, 4 modes), rng (seeded runs), world (branching
+// game/src/: config (60 cards, 27 foes, 30 relics, 10 potions,
+// 16 events, 3 acts, 4 modes), rng (seeded runs), world (branching
 // room map, combat with energy/hand/intents, rewards, shop, rest,
 // events), render (dense frames: HUD, relics, potions, piles, intent
 // bubbles, mini-map, ticker), audio (synthesized), input (mouse +

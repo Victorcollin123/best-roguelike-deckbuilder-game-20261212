@@ -90,7 +90,7 @@ export function log(run,msg){ run.log.unshift(msg); run.log=run.log.slice(0,7); 
 function foePool(run, elite){
   const act=run.act;
   const base=FOES.filter(f=>!f.boss);
-  const slice = act===0?base.slice(0,10):act===1?base.slice(4,15):base.slice(8,18);
+  const slice = act===0?base.slice(0,12):act===1?base.slice(6,19):base.slice(11,24);
   return elite? slice.filter(f=>f.hp>=36) : slice;
 }
 export function startCombat(run, node){
@@ -112,6 +112,8 @@ export function startCombat(run, node){
   if(has(run,'plating')) c.plated+=2;
   if(has(run,'hourglass')) c.energy+=2;
   if(has(run,'vial')) foes.forEach(f=>f.poison+=3);
+  if(has(run,'cindervial')) foes.forEach(f=>f.burn+=2);
+  if(has(run,'warbanner')) c.dex+=2;
   drawCards(run,5+(has(run,'lantern')?1:0)+(has(run,'eye')?1:0));
   if(has(run,'mirror') && c.hand.length) c.hand.push(mkCard(c.hand[0].id, c.hand[0].upgraded));
   foes.forEach(f=>rollIntent(run,f));
@@ -142,6 +144,7 @@ function damageFoe(run,f,raw,src='card'){
   if(dmg>0) log(run,`${f.def.name} takes ${dmg}.`);
   if(f.hp<=0 && !f.dead){ f.dead=true; run.kills++; run.score+=f.def.boss?500:40;
     if(has(run,'fang')) run.hp=Math.min(run.maxHp,run.hp+2);
+    if(has(run,'souljar')) run.hp=Math.min(run.maxHp,run.hp+1);
     log(run,`${f.def.name} is struck from the ledger!`); }
   checkWin(run);
 }
@@ -186,6 +189,7 @@ export function playCard(run, idx, targetIdx=null){
   if(d.intangible) c.intangible+=d.intangible;
   if(d.doubleStr) c.str*=2;
   if(c.cuts>0){ const a=c.foes.filter(f=>!f.dead); if(a.length) damageFoe(run,run.rng.pick(a),c.cuts); }
+  if(has(run,'cardsharp') && c.playedTotal%4===0) drawCards(run,1);
   if(has(run,'stormcell') && c.playedTotal%3===0) c.foes.filter(f=>!f.dead).forEach(f=>damageFoe(run,f,6));
   (d.exhaust||d.type==='Power'?c.exhaust:c.discard).push(card);
   run.score+=2;
@@ -195,6 +199,7 @@ export function playCard(run, idx, targetIdx=null){
 export function hurt(run,n,ignoreBlock=false){
   const c=run.combat;
   if(c && c.intangible>0 && n>1) n=1;
+  if(has(run,'ironwill') && n>15) n=15;
   if(c && !ignoreBlock){ const b=Math.min(c.block,n); c.block-=b; n-=b; }
   run.hp-=n;
   if(run.hp<=0){
@@ -250,6 +255,7 @@ export function gainRelic(run,relic){
   if(!relic) return; run.relics.push(relic); run.score+=60;
   if(relic.id==='emberheart'){ run.maxHp+=12; run.hp=Math.min(run.maxHp,run.hp+12); }
   if(relic.id==='crown'){ run.maxHp-=10; run.hp=Math.min(run.hp,run.maxHp); }
+  if(relic.id==='goldtooth') run.gold+=60;
   log(run,`Relic gained: ${relic.name}.`);
 }
 function finishCombat(run){
@@ -311,6 +317,10 @@ export function resolveEvent(run,choice){
   else if(key.startsWith('Old Library')){ if(choice==='a'){upgradeRandom(run,2);msg='Two cards upgraded.';} else {run.hp=Math.min(run.maxHp,run.hp+18);msg='Healed 18.';} }
   else if(key.startsWith('Gambling Imp')){ if(run.gold>=50){run.gold-=50;if(rng.chance(0.5)){run.gold+=130;msg='You win 130 gold!';}else msg='The imp keeps your 50.';} else msg='Not enough gold to bet.'; }
   else if(key.startsWith('The Last Page')){ if(choice==='a'){run.maxHp-=8;run.hp=Math.min(run.hp,run.maxHp);gainRelic(run,randomRelic(run));msg='Power, at a price.';} else {run.gold+=120;msg='+120 gold.';} }
+  else if(key.startsWith('The Cartographer')){ if(choice==='a'){if(run.gold>=30){run.gold-=30;upgradeRandom(run,1);msg='The map sharpens a card.';}else msg='Not enough gold.';} else {run.gold+=45;msg='+45 gold.';} }
+  else if(key.startsWith('Bell Tower')){ hurt(run,6,true); gainRelic(run,randomRelic(run)); msg='Thunder, and a relic.'; }
+  else if(key.startsWith('Drowned Archive')){ if(choice==='a'){run.deck.push(rare()); if(run.potions.length<run.potionSlots)run.potions.push(rng.pick(POTIONS)); msg='A rare card and a potion, dripping.';} else {run.gold+=55;msg='+55 gold.';} }
+  else if(key.startsWith('Thorn Garden')){ run.deck.push(mkCard('thorns')); run.hp=Math.min(run.maxHp,run.hp+6); msg='Thorn Binding joins. Healed 6.'; }
   else msg='Done.';
   e.resolved=msg; log(run,msg);
 }
@@ -329,6 +339,8 @@ export function usePotion(run,idx,targetIdx=0){
   else if(p.kind==='poisonall') c.foes.filter(f=>!f.dead).forEach(f=>f.poison+=p.n);
   else if(p.kind==='draw') drawCards(run,p.n);
   else if(p.kind==='intangible') c.intangible+=p.n;
+  else if(p.kind==='dex') c.dex+=p.n;
+  else if(p.kind==='weakall') c.foes.filter(f=>!f.dead).forEach(f=>f.weak+=p.n);
   run.potions.splice(idx,1); log(run,`Used ${p.name}.`); checkWin(run); return true;
 }
 export { has };
